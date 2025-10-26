@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>BorderStream Receiver</title>
+  <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #000;
+      color: #fff;
+      font-family: system-ui, sans-serif;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    img.artwork {
+      width: 60vmin;
+      height: 60vmin;
+      object-fit: cover;
+      border-radius: 2vmin;
+      box-shadow: 0 0 30px rgba(0,0,0,0.6);
+    }
+    h1, h2 {
+      margin: 0.5em 0 0;
+      font-weight: 500;
+    }
+    h1 {
+      font-size: 2em;
+    }
+    h2 {
+      font-size: 1.2em;
+      color: #ccc;
+    }
+  </style>
+</head>
+<body>
+  <img id="art" class="artwork" src="" alt="Artwork" />
+  <h1 id="title">BorderStream</h1>
+  <h2 id="artist"></h2>
+
+  <script>
+    const context = cast.framework.CastReceiverContext.getInstance();
+    const playerManager = context.getPlayerManager();
+
+    // Update UI whenever media metadata changes
+    playerManager.addEventListener(
+      cast.framework.events.EventType.MEDIA_STATUS,
+      (event) => {
+        const media = event.mediaStatus?.mediaInformation;
+        if (!media) return;
+        const metadata = media.metadata || {};
+        document.getElementById('title').textContent =
+          metadata.title || 'BorderStream';
+        document.getElementById('artist').textContent =
+          metadata.artist || '';
+        const images = metadata.images || [];
+        const artUrl = images.length ? images[0].url : '';
+        document.getElementById('art').src = artUrl || '';
+      }
+    );
+
+    // Optional: log activity
+    context.addCustomMessageListener('urn:x-cast:com.borderstream.metadata', (event) => {
+      console.log('Custom metadata message:', event.data);
+    });
+
+    // Auto-start the receiver with standard playback controls
+    context.start({
+      playbackConfig: new cast.framework.PlaybackConfig(),
+      disableIdleTimeout: true  // keeps screen active for live audio
+    });
+  </script>
+</body>
+</html>
